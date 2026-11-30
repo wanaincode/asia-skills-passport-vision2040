@@ -433,7 +433,8 @@ const translations={
   '採用担当者に提示してください':'Present this to hiring managers','QRで応募者を追加':'Add candidate by QR','求職者のSkill Pass QRを読み取ります':'Scan a job seeker’s Skill Pass QR','デモQRを読み取る':'Scan demo QR','応募者一覧に追加':'Add to candidate list',
   'ETS・IIBC｜発行元確認済み':'ETS · IIBC | Issuer verified','州資格登録機関｜発行元確認済み':'State registration authority | Issuer verified','英語指導 3年':'3 years of English instruction','登録評価者：田中 美咲｜2026.07.20':'Registered assessor: Misaki Tanaka | 2026.07.20','証明書':'Certificate','DEMO PDFプレビュー｜発行元・発行日・確認状況を表示します。':'Demo PDF preview | Shows issuer, issue date, and verification status.',
   '授業設計・英語指導・保護者対応':'Lesson design, English instruction, and parent communication','✓ 在職情報確認済み':'✓ Employment information verified','SKILL PASS 実技評価委員会':'SKILL PASS Practical Assessment Committee','模擬授業 実技評価票｜総合 L4':'Sample lesson assessment | Overall L4','日本・ASEAN共同評価モデル｜評価日 2026.07.20':'Japan–ASEAN joint assessment model | Assessed 2026.07.20','説明力':'Communication clarity','学習者対応':'Learner support','外部評価者':'External assessor','専門':'Specialism','英語教育専門評価者':'English education assessment specialist','登録番号':'Registration no.','連携想定':'Potential partners','大学・教育機関・英語教育関連学会':'Universities, education providers, and English education associations','Skill Pass実技評価委員会':'Skill Pass Practical Assessment Committee','✓ 登録評価者による評価':'✓ Assessed by a registered assessor','採用担当者が読み取ると、確認済みの技能情報を応募者一覧へ追加できます。':'When scanned by a hiring manager, verified skill information can be added to the candidate list.','本人確認済み｜証明資料4件を確認済み｜適合度86％':'Identity verified | 4 evidence documents verified | 86% match',
-  '応募者を検索':'Search candidates','氏名・スキル・資格で検索':'Search by name, skill, or qualification','候補者フィルター':'Candidate filters','利用者モード選択':'Choose user mode','候補者マッチング':'Candidate matching','募集条件':'Job requirements','候補者のSkill Pass':'Candidate Skill Pass','本人情報':'Identity information','表示内容':'Display content','仕事との適合結果':'Job match results','アプリメニュー':'App menu','このデモでは使用できません':'Not available in this demo','確認済み':'Verified','レベル4':'Level 4','レベル3':'Level 3','レベル2':'Level 2'
+  '応募者を検索':'Search candidates','氏名・スキル・資格で検索':'Search by name, skill, or qualification','候補者フィルター':'Candidate filters','利用者モード選択':'Choose user mode','候補者マッチング':'Candidate matching','募集条件':'Job requirements','候補者のSkill Pass':'Candidate Skill Pass','本人情報':'Identity information','表示内容':'Display content','仕事との適合結果':'Job match results','アプリメニュー':'App menu','このデモでは使用できません':'Not available in this demo','確認済み':'Verified','レベル4':'Level 4','レベル3':'Level 3','レベル2':'Level 2',
+  '（最大10MB）':'(max. 10 MB)','在職証明書｜確認済み':'Certificate of employment | Verified','模擬授業評価 L4':'Sample lesson assessment L4','✓ 発行元確認済み':'✓ Issuer verified','佐藤 あかり｜Language Score Record':'Akari Sato | Language Score Record','佐藤あかり':'Akari Sato','英語能力試験':'English proficiency test','Victoria 教員登録':'Victoria Teacher Registration','実技評価':'Practical assessment'
 };
 const originalText=new WeakMap();
 const t=value=>document.documentElement.lang==='en'?(translations[value]||value):value;
@@ -447,8 +448,12 @@ function setLanguage(lang){
   while(node=walker.nextNode()){
     const base=originalText.get(node)??node.nodeValue;
     if(!originalText.has(node))originalText.set(node,base);
-    const trimmed=base.trim();
-    if(trimmed&&translations[trimmed]) node.nodeValue=base.replace(trimmed,lang==='en'?translations[trimmed]:trimmed);
+    if(lang==='en'){
+      const localized=Object.keys(translations).sort((a,b)=>b.length-a.length).reduce((text,key)=>text.split(key).join(translations[key]),base);
+      node.nodeValue=localized;
+    }else{
+      node.nodeValue=base;
+    }
   }
   document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{
     const base=el.dataset[`original${attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())}`]??el.getAttribute(attr);
