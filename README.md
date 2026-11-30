@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 # Asia Skills Passport Vision 2040
 
 An interactive prototype app created for the **5th Japan–ASEAN–Taiwan Next Generation Exchange Forum**.
