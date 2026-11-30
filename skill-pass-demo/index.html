@@ -1,10 +1,11 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1826">
-<title>Skill Pass Demo｜候補者マッチング</title>
+<title>Skill Pass Demo | Candidate Matching</title>
 <style>
 :root{
   --navy:#0b1826;
@@ -188,13 +189,16 @@ body[data-role="home"] .role-card .role-arrow{color:#fff;font-weight:700}
 body[data-role="home"] .role-card:hover,body[data-role="home"] .role-card:focus-visible{border-color:#fff;filter:brightness(.94);transform:translateY(-2px);outline:3px solid rgba(255,255,255,.72);outline-offset:-5px}
 
 @media(max-width:699px){.main{padding:15px 12px calc(82px + env(safe-area-inset-bottom))}.profile-toolbar{font-size:12px}.desktop-verify{display:none}.cards{grid-template-columns:1fr!important}.role-screen{min-height:calc(100dvh - 145px)}.bottom-nav{height:61px}}
+  .language-toggle{border:1px solid var(--line);padding:5px 9px;border-radius:999px;background:#fff;color:var(--navy);font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+  html[lang="en"] .guided-action::after{content:"Tap here"}
+  html[lang="en"] .panel#skills::before{content:"Skills Profile"}html[lang="en"] .panel#uploads::before{content:"Evidence Documents"}html[lang="en"] .panel#jobs::before{content:"Match with Job Requirements"}
 </style>
 </head>
 <body>
 <main class="app">
   <header class="topbar">
     <div class="brand"><span id="brand-label">スキルパス</span></div>
-    <div class="top-actions"><button class="user-mode" id="change-role" type="button">モード選択</button><div class="demo">DEMO</div></div>
+    <div class="top-actions"><button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language">日本語</button><button class="user-mode" id="change-role" type="button">モード選択</button><div class="demo">DEMO</div></div>
   </header>
 
   <div class="main">
@@ -406,6 +410,54 @@ body[data-role="home"] .role-card:hover,body[data-role="home"] .role-card:focus-
 </dialog>
 
 <script>
+const translations={
+  'スキルパス':'Skill Pass','モード選択':'Choose mode','利用者の視点を選択':'Choose your perspective','体験する立場を選んでください。':'Select the role you would like to explore.',
+  '求職者':'Job seeker','自分の技能評価と証明資料を確認':'Review your skill assessments and supporting evidence','Skill Passを開く ›':'Open your Skill Pass ›',
+  '採用担当者':'Hiring manager','求人条件に合う応募者を比較・確認':'Compare and review candidates for a role','応募者管理を開く ›':'Open candidate management ›',
+  '応募者管理':'Candidate management','適合度順':'Best match','証明資料確認済み':'Evidence verified','実務経験2年以上':'2+ years’ experience','その他の条件':'Other criteria','QRで応募者を追加':'Add candidate by QR',
+  '対象求人':'Open role','英語教育・海外対応担当':'English Education & Global Engagement Specialist','条件を編集':'Edit criteria','民間教育企業｜東京・一部リモート':'Private education company | Tokyo, hybrid',
+  '英語指導 L3+':'English instruction L3+','授業設計 L3+':'Lesson design L3+','異文化対応 L2+':'Cross-cultural capability L2+','実務経験 2年以上':'2+ years’ experience','日本の教員免許 不要':'Japanese teaching licence not required',
+  '応募者一覧':'Candidates','2名':'2 candidates','おすすめ':'Recommended','教育・異文化対応｜海外勤務 3年':'Education & cross-cultural capability | 3 years overseas',
+  '英語指導 L4':'English instruction L4','授業設計 L3':'Lesson design L3','異文化対応 L3':'Cross-cultural capability L3','✓ 証明資料4件を確認済み':'✓ 4 evidence documents verified','詳細を見る ›':'View details ›',
+  '教材制作｜実務経験 2年':'Learning materials | 2 years’ experience','英語指導 L3':'English instruction L3','不足：異文化対応の証明':'Missing: evidence of cross-cultural capability','海外営業・通訳｜実務経験 4年':'International sales & interpretation | 4 years’ experience','異文化対応 L4':'Cross-cultural capability L4','業務英語 L4':'Business English L4','不足：授業設計 L3':'Missing: lesson design L3',
+  '← 候補者一覧':'← Back to candidates','佐藤 あかり':'Akari Sato','適合度 86％':'86% match','日本国籍｜教育・異文化対応':'Japanese | Education & cross-cultural capability','✓ 本人確認済み':'✓ Identity verified','発行：2026.08.01　有効期限：2031.07.31':'Issued: 2026.08.01 | Valid through: 2031.07.31','発行元確認済み':'Issuer verified',
+  '技能評価':'Skill assessment','資料を追加':'Add documents','英語指導':'English instruction','学習者に合わせて指導できる':'Can tailor instruction to learners','根拠資料 4件':'4 evidence documents',
+  '授業設計':'Lesson design','一人で授業・教材を設計できる':'Can independently design lessons and materials','根拠：実務成果物・面談評価':'Evidence: work samples and interview assessment',
+  '異文化対応':'Cross-cultural capability','多文化環境で自立して対応できる':'Can work independently in multicultural settings','根拠：海外勤務・実技評価':'Evidence: overseas work and practical assessment',
+  '日本語での文書作成':'Japanese document writing','支援を受けながら業務文書を作成できる':'Can prepare work documents with support','根拠：言語試験・課題評価':'Evidence: language test and task assessment',
+  '技能を証明する資料を追加':'Add documents that demonstrate your skills','資格証明書・在職証明・試験結果など':'Qualification certificates, employment records, test results, and more','ファイルを選択':'Choose file','ビクトリア州教員登録証明書':'Victoria Teacher Registration','2026.07.18 更新':'Updated 2026.07.18','在職証明書':'Certificate of employment','✓ 確認済み':'✓ Verified',
+  '民間英語学校｜英語講師':'Private English school | English instructor','英語指導L4・授業設計L3を活用できます。':'Uses English instruction L4 and lesson design L3.','適合':'Match','教材会社｜英語教材開発':'Learning materials company | English content development','海外教育経験を教材設計と市場理解に活かせます。':'Uses overseas education experience for lesson design and market insight.','公立学校｜正規教員':'Public school | Licensed teacher','技能は確認済みですが、日本の教員免許が必要です。':'Skills are verified, but a Japanese teaching licence is required.','不足：日本教員免許':'Missing: Japanese teaching licence','要追加資格':'Additional qualification required',
+  'QRを表示':'Show QR code','本画面は制度提案のための架空データを用いたプロトタイプです。':'This screen is a prototype using fictional data for a policy proposal.',
+  'ホーム':'Home','求人':'Jobs','メッセージ':'Messages','英語指導｜L4':'English instruction | L4','複数の資格・経験・実技評価に基づいて判定':'Based on multiple qualifications, experience records, and practical assessments','閉じる':'Close',
+  '英語能力':'English proficiency','専門資格':'Professional qualification','実務経験':'Work experience','実技評価':'Practical assessment','証明書を見る':'View certificate','評価を見る':'View assessment',
+  '採用担当者に提示してください':'Present this to hiring managers','QRで応募者を追加':'Add candidate by QR','求職者のSkill Pass QRを読み取ります':'Scan a job seeker’s Skill Pass QR','デモQRを読み取る':'Scan demo QR','応募者一覧に追加':'Add to candidate list',
+  'ETS・IIBC｜発行元確認済み':'ETS · IIBC | Issuer verified','州資格登録機関｜発行元確認済み':'State registration authority | Issuer verified','英語指導 3年':'3 years of English instruction','登録評価者：田中 美咲｜2026.07.20':'Registered assessor: Misaki Tanaka | 2026.07.20','証明書':'Certificate','DEMO PDFプレビュー｜発行元・発行日・確認状況を表示します。':'Demo PDF preview | Shows issuer, issue date, and verification status.',
+  '授業設計・英語指導・保護者対応':'Lesson design, English instruction, and parent communication','✓ 在職情報確認済み':'✓ Employment information verified','SKILL PASS 実技評価委員会':'SKILL PASS Practical Assessment Committee','模擬授業 実技評価票｜総合 L4':'Sample lesson assessment | Overall L4','日本・ASEAN共同評価モデル｜評価日 2026.07.20':'Japan–ASEAN joint assessment model | Assessed 2026.07.20','説明力':'Communication clarity','学習者対応':'Learner support','外部評価者':'External assessor','専門':'Specialism','英語教育専門評価者':'English education assessment specialist','登録番号':'Registration no.','連携想定':'Potential partners','大学・教育機関・英語教育関連学会':'Universities, education providers, and English education associations','Skill Pass実技評価委員会':'Skill Pass Practical Assessment Committee','✓ 登録評価者による評価':'✓ Assessed by a registered assessor','採用担当者が読み取ると、確認済みの技能情報を応募者一覧へ追加できます。':'When scanned by a hiring manager, verified skill information can be added to the candidate list.','本人確認済み｜証明資料4件を確認済み｜適合度86％':'Identity verified | 4 evidence documents verified | 86% match',
+  '応募者を検索':'Search candidates','氏名・スキル・資格で検索':'Search by name, skill, or qualification','候補者フィルター':'Candidate filters','利用者モード選択':'Choose user mode','候補者マッチング':'Candidate matching','募集条件':'Job requirements','候補者のSkill Pass':'Candidate Skill Pass','本人情報':'Identity information','表示内容':'Display content','仕事との適合結果':'Job match results','アプリメニュー':'App menu','このデモでは使用できません':'Not available in this demo','確認済み':'Verified','レベル4':'Level 4','レベル3':'Level 3','レベル2':'Level 2'
+};
+const originalText=new WeakMap();
+const t=value=>document.documentElement.lang==='en'?(translations[value]||value):value;
+function setLanguage(lang){
+  document.documentElement.lang=lang;
+  document.title=lang==='en'?'Skill Pass Demo | Candidate Matching':'Skill Pass Demo｜候補者マッチング';
+  document.querySelector('#language-toggle').textContent=lang==='en'?'日本語':'English';
+  document.querySelector('#language-toggle').setAttribute('aria-label',lang==='en'?'Switch to Japanese':'英語に切り替え');
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while(node=walker.nextNode()){
+    const base=originalText.get(node)??node.nodeValue;
+    if(!originalText.has(node))originalText.set(node,base);
+    const trimmed=base.trim();
+    if(trimmed&&translations[trimmed]) node.nodeValue=base.replace(trimmed,lang==='en'?translations[trimmed]:trimmed);
+  }
+  document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{
+    const base=el.dataset[`original${attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())}`]??el.getAttribute(attr);
+    if(!base)return;
+    el.dataset[`original${attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())}`]=base;
+    el.setAttribute(attr,lang==='en'?(translations[base]||base):base);
+  }));
+}
+document.querySelector('#language-toggle').addEventListener('click',()=>{setLanguage(document.documentElement.lang==='en'?'ja':'en');setRole(document.body.dataset.role==='home'?null:document.body.dataset.role,{updateUrl:false})});
 const tabs=[...document.querySelectorAll('.tab')];
 const panels=[...document.querySelectorAll('.panel')];
 const roleScreen=document.querySelector('#role-screen');
@@ -435,11 +487,11 @@ function setRole(role,{updateUrl=true}={}){
   document.body.dataset.role=role||'home';
   bottomNav.classList.toggle('hidden',!role);
   if(role==='employer'){
-    employerScreen.classList.add('active');brandLabel.textContent='スキルパス｜採用担当者';changeRole.textContent='採用担当者モード';navHomeLabel.textContent='ホーム';navJobsLabel.textContent='求人条件';primaryNavLabel.textContent='応募者';backToResults.style.display='';secondaryTab.textContent='求人との適合';secondaryTab.dataset.panel='jobs';qrCandidate.hidden=true;qrCandidate.classList.remove('guided-action');resultCount.textContent='2名';demoGuideText.textContent='「QRで応募者を追加」から、Skill Passを応募者一覧へ登録できます。';demoGuide.classList.add('active');resetProfileTabs();
+    employerScreen.classList.add('active');brandLabel.textContent=t('スキルパス')+' | '+t('採用担当者');changeRole.textContent=t('採用担当者')+' mode';navHomeLabel.textContent=t('ホーム');navJobsLabel.textContent='Job criteria';primaryNavLabel.textContent='Candidates';backToResults.style.display='';secondaryTab.textContent='Match with jobs';secondaryTab.dataset.panel='jobs';qrCandidate.hidden=true;qrCandidate.classList.remove('guided-action');resultCount.textContent=document.documentElement.lang==='en'?'2 candidates':'2名';demoGuideText.textContent=document.documentElement.lang==='en'?'Use “Add candidate by QR” to add a Skill Pass to the candidate list.':'「QRで応募者を追加」から、Skill Passを応募者一覧へ登録できます。';demoGuide.classList.add('active');resetProfileTabs();
   }else if(role==='jobseeker'){
-    profileScreen.classList.add('active');brandLabel.textContent='スキルパス｜求職者';changeRole.textContent='求職者モード';navHomeLabel.textContent='ホーム';navJobsLabel.textContent='求人';primaryNavLabel.textContent='Skill Pass';backToResults.style.display='none';profileMatchScore.style.display='none';secondaryTab.textContent='資料を追加';secondaryTab.dataset.panel='uploads';demoGuideText.textContent='技能の根拠資料を確認し、画面下の「QRを表示」をお試しください。';demoGuide.classList.add('active');resetProfileTabs();
+    profileScreen.classList.add('active');brandLabel.textContent=t('スキルパス')+' | '+t('求職者');changeRole.textContent=t('求職者')+' mode';navHomeLabel.textContent=t('ホーム');navJobsLabel.textContent=t('求人');primaryNavLabel.textContent='Skill Pass';backToResults.style.display='none';profileMatchScore.style.display='none';secondaryTab.textContent=t('資料を追加');secondaryTab.dataset.panel='uploads';demoGuideText.textContent=document.documentElement.lang==='en'?'Review your evidence documents, then try “Show QR code” at the bottom of the screen.':'技能の根拠資料を確認し、画面下の「QRを表示」をお試しください。';demoGuide.classList.add('active');resetProfileTabs();
   }else{
-    roleScreen.classList.add('active');brandLabel.textContent='スキルパス';changeRole.textContent='モード選択';demoGuide.classList.remove('active');
+    roleScreen.classList.add('active');brandLabel.textContent=t('スキルパス');changeRole.textContent=t('モード選択');demoGuide.classList.remove('active');
   }
   if(updateUrl){const url=new URL(location.href);role?url.searchParams.set('role',role):url.searchParams.delete('role');history.replaceState({},'',url)}
   window.scrollTo({top:0,behavior:'smooth'});
@@ -448,8 +500,8 @@ document.querySelector('#choose-jobseeker').addEventListener('click',()=>setRole
 document.querySelector('#choose-employer').addEventListener('click',()=>setRole('employer'));
 changeRole.addEventListener('click',()=>setRole(null));
 document.querySelectorAll('.filter-chip').forEach(chip=>chip.addEventListener('click',()=>chip.classList.toggle('active')));
-document.querySelector('#open-profile').addEventListener('click',()=>{qrCandidate.classList.remove('guided-action');employerScreen.classList.remove('active');profileScreen.classList.add('active');profileMatchScore.style.display='';secondaryTab.textContent='求人との適合';secondaryTab.dataset.panel='jobs';demoGuideText.textContent='技能評価と根拠資料を確認できます。';resetProfileTabs();window.scrollTo({top:0,behavior:'smooth'})});
-backToResults.addEventListener('click',()=>{profileScreen.classList.remove('active');employerScreen.classList.add('active');demoGuideText.textContent='「QRで応募者を追加」から、Skill Passを応募者一覧へ登録できます。';window.scrollTo({top:0,behavior:'smooth'})});
+document.querySelector('#open-profile').addEventListener('click',()=>{qrCandidate.classList.remove('guided-action');employerScreen.classList.remove('active');profileScreen.classList.add('active');profileMatchScore.style.display='';secondaryTab.textContent=document.documentElement.lang==='en'?'Match with jobs':'求人との適合';secondaryTab.dataset.panel='jobs';demoGuideText.textContent=document.documentElement.lang==='en'?'Review the skill assessment and supporting evidence.':'技能評価と根拠資料を確認できます。';resetProfileTabs();window.scrollTo({top:0,behavior:'smooth'})});
+backToResults.addEventListener('click',()=>{profileScreen.classList.remove('active');employerScreen.classList.add('active');demoGuideText.textContent=document.documentElement.lang==='en'?'Use “Add candidate by QR” to add a Skill Pass to the candidate list.':'「QRで応募者を追加」から、Skill Passを応募者一覧へ登録できます。';window.scrollTo({top:0,behavior:'smooth'})});
 tabs.forEach(tab=>tab.addEventListener('click',()=>{
   const id=tab.dataset.panel;
   tabs.forEach(x=>x.setAttribute('aria-selected',String(x===tab)));
@@ -461,7 +513,7 @@ document.querySelector('[data-evidence="english"]').addEventListener('click',()=
 sheet.querySelector('.sheet-close').addEventListener('click',()=>sheet.close());
 sheet.addEventListener('click',event=>{if(event.target===sheet)sheet.close()});
 sheet.querySelectorAll('.doc-button').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelector('#doc-title').textContent=`${button.dataset.doc}｜確認済み`;
+  document.querySelector('#doc-title').textContent=document.documentElement.lang==='en'?`${button.textContent.trim()} | Verified`:`${button.dataset.doc}｜確認済み`;
   preview.classList.remove('language','teacher','employment','practical');
   preview.classList.add(button.dataset.docKind);
   preview.classList.add('active');
@@ -469,9 +521,10 @@ sheet.querySelectorAll('.doc-button').forEach(button=>button.addEventListener('c
 document.querySelector('#open-share-qr').addEventListener('click',()=>shareQrSheet.showModal());
 document.querySelector('#open-scan-qr').addEventListener('click',()=>{document.querySelector('#scan-result').classList.remove('active');document.querySelector('#simulate-scan').classList.add('guided-action');document.querySelector('#add-candidate').classList.remove('guided-action');scanQrSheet.showModal()});
 document.querySelector('#simulate-scan').addEventListener('click',()=>{document.querySelector('#scan-result').classList.add('active');document.querySelector('#simulate-scan').classList.remove('guided-action');document.querySelector('#add-candidate').classList.add('guided-action')});
-document.querySelector('#add-candidate').addEventListener('click',()=>{qrCandidate.hidden=false;qrCandidate.classList.add('guided-action');resultCount.textContent='3名';demoGuideText.textContent='追加された佐藤さんをタップして、技能評価を確認してください。';scanQrSheet.close();qrCandidate.scrollIntoView({behavior:'smooth',block:'center'})});
+document.querySelector('#add-candidate').addEventListener('click',()=>{qrCandidate.hidden=false;qrCandidate.classList.add('guided-action');resultCount.textContent=document.documentElement.lang==='en'?'3 candidates':'3名';demoGuideText.textContent=document.documentElement.lang==='en'?'Select Akari Sato to review her skill assessment.':'追加された佐藤さんをタップして、技能評価を確認してください。';scanQrSheet.close();qrCandidate.scrollIntoView({behavior:'smooth',block:'center'})});
 [shareQrSheet,scanQrSheet].forEach(dialog=>{dialog.querySelector('.sheet-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()})});
 const requestedRole=new URLSearchParams(location.search).get('role');
+setLanguage('en');
 setRole(requestedRole==='jobseeker'||requestedRole==='employer'?requestedRole:null,{updateUrl:false});
 </script>
 </body>
